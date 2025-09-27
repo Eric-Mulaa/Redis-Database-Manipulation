@@ -1,0 +1,91 @@
+SET G02599514 "Eric"
+GET G02599514
+SET G02599514 "Eric Mulaa"
+GET G02599514
+EXPIRE G02599514 3600
+TTL G02599514
+
+
+LPUSH databases "MongoDB" "Redis" "Neo4j" "SQl" "PostgrSQL JSON"
+LRANGE databases 0 -1
+LTRIM databases 2 -1
+LRANGE databases 0 -1
+RPUSH databases "Elasticsearch"
+LRANGE databases 0 -1
+LREM databases -1 "Elasticsearch"
+LRANGE databases 0 -1
+
+
+SADD A "Redis" "MongoDB" "Neo4j"
+SADD B "Redis" "Elasticsearch" "Cassandra"
+SINTERSTORE C A B
+SUNIONSTORE D A B
+SDIFFSTORE E A B
+
+
+ZADD favorite_databases 1 "PostgreSQL" 2 "MongoDB" 3 "Redis" 4 "Neo4j" 5 "SQL"
+ZRANGE favorite_databases 0 -1 WITHSCORES
+ZADD favorite_databases 0 "SQL"
+ZRANGE favorite_databases 0 -1 WITHSCORES
+ZREMRANGEBYRANK favorite_databases -1 -1
+
+
+HSET user:1001 name "eric mulaa" age "26" email "mulaae@mail.gvsu.com"
+HGETALL user:1001
+HSET user:1001 email "mutisyamulaa@gmail.com"
+HSET user:1001 major "Data Science"
+HGETALL user:1001
+
+
+EXPIRE user:1001 600
+ttl user:1001
+PERSIST user:1001
+
+MULTI
+LPUSH databases "MySQL"
+INCR update_count
+EXEC
+WATCH databases
+MULTI
+LPUSH databases "MySQL"
+INCR update_count
+EXEC
+
+SETBIT attendance 0 1
+SETBIT attendance 1 0
+SETBIT attendance 2 1
+SETBIT attendance 3 1
+SETBIT attendance 4 0
+SETBIT attendance 5 1
+SETBIT attendance 6 0
+SETBIT attendance 7 1
+GETBIT attendance 3
+
+XADD student_logs * student "Alice" action "login"
+XADD student_logs * student "Bob" action "submit_assignment"
+XADD student_logs * student "Charlie" action "logout"
+XADD student_logs * student "Alice" action "submit_assignment"
+XADD student_logs * student "Bob" action "logout"
+XREVRANGE student_logs + - COUNT 5
+XGROUP CREATE student_logs mygroup 0 MKSTREAM
+XREADGROUP GROUP mygroup consumer1 COUNT 5 STREAMS student_logs 0
+XACK student_logs mygroup 1757787048199-0 1757787058265-0 1757787068593-0 1757787077992-0 1757787086476-0
+XPENDING student_logs mygroup
+
+XADD truck1_logs * battery 90 lat 40.7128 lon -74.0060 alt 12 driver "Eric"
+XADD truck1_logs * battery 85 lat 40.7130 lon -74.0055 alt 15 driver "Eric"
+XADD truck1_logs * battery 80 lat 40.7135 lon -74.0050 alt 10 driver "Eric"
+XADD truck2_logs * battery 75 lat 34.0522 lon -118.2437 alt 20 driver "Bob"
+XADD truck2_logs * battery 70 lat 34.0525 lon -118.2440 alt 18 driver "Bob"
+XADD truck2_logs * battery 65 lat 34.0530 lon -118.2445 alt 15 driver "Bob"
+XRANGE truck1_logs - +
+XREAD BLOCK 1000 STREAMS truck1_logs $
+
+EVAL "return 'Hello, Redis!'" 0
+EVAL "redis.call('SET', 'city1', 'Paris') redis.call('SET', 'city2', 'London') return 'OK'" 0
+EVAL "return redis.call('GET', 'city1')" 0
+EVAL "for i, v in ipairs({'France','Paris','UK','London','Germany','Berlin'}) do if i % 2 == 1 then redis.call('HSET', 'countries', v, ({'France','Paris','UK','London','Germany','Berlin'})[i+1]); end; end; return redis.call('HGETALL', 'countries');" 0
+SCRIPT LOAD "redis.call('SET','course','RedisLua'); return redis.call('GET','course')"
+
+
+
